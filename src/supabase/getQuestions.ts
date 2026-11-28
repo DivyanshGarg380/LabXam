@@ -37,7 +37,9 @@ export const fetchQuestions = async (
           return saved.data as QuestionItem[];
         }
       }
-    } catch {}
+    } catch {
+      // Fixing stupid ES-Lint errors
+    }
 
     const { data, error } = await supabase
       .from("questions")
@@ -90,7 +92,9 @@ export const fetchQuestions = async (
     queryCache.set(cacheKey, entry);
     try {
       localStorage.setItem(lsKey, JSON.stringify(entry));
-    } catch {}
+    } catch {
+      // Fixing stupid ES-Lint errors
+    }
 
     return result;
   } catch (error) {

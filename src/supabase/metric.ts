@@ -27,7 +27,9 @@ export const trackPageView = async () => {
   try {
     if(sessionStorage.getItem("pv_logged")) return;
     sessionStorage.setItem("pv_logged", "1")
-  } catch {}
+  } catch {
+    // Fixing stupid ES-Lint errors
+  }
 
   await supabase.from("page_views").insert({});
 };
