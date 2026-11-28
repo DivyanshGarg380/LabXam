@@ -9,7 +9,7 @@ export type DashboardStats = {
 export const fetchDashboardStats = async (): Promise<DashboardStats> => {
   const [questionsRes, viewsRes] = await Promise.all([
     supabase.from("questions").select("evaluation, questions"),
-    supabase.from("page_views").select("id", { count: "exact", head: true }),
+    supabase.from("page_views").select("id", { count: "estimated", head: true }),
   ]);
 
   if (questionsRes.error) throw new Error("Failed to fetch stats");
@@ -24,6 +24,11 @@ export const fetchDashboardStats = async (): Promise<DashboardStats> => {
 };
 
 export const trackPageView = async () => {
+  try {
+    if(sessionStorage.getItem("pv_logged")) return;
+    sessionStorage.setItem("pv_logged", "1")
+  } catch {}
+
   await supabase.from("page_views").insert({});
 };
 

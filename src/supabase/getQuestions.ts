@@ -1,19 +1,20 @@
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 
+type QuestionItem = {
+  id: string;
+  question: string;
+  section: string;
+  year: string;
+  uploaded_at: number;
+};
+
 export const queryCache = new Map<
   string,
-  {
-    data: {
-      id: string;
-      question: string;
-      section: string;
-      year: string;
-      uploaded_at: number;
-    }[];
-    timestamp: number;
-  }
+  { data: QuestionItem[]; timestamp: number }
 >();
+
+const TTL = 6 * 60 * 60 * 1000; // 6hrs
 
 export const fetchQuestions = async (
   semester: string,
@@ -22,11 +23,21 @@ export const fetchQuestions = async (
 ) => {
   try {
     const cacheKey = `${semester}_${subject}_${evaluation}`;
-    const cached = queryCache.get(cacheKey);
+    const lsKey = `lx_q_${cacheKey}`;
 
-    if (cached && Date.now() - cached.timestamp < 10 * 60 * 1000) {
-      return cached.data;
-    }
+    const mem = queryCache.get(cacheKey);
+    if (mem && Date.now() - mem.timestamp < TTL) return mem.data;
+
+    try {
+      const raw = localStorage.getItem(lsKey);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (Date.now() - saved.timestamp < TTL) {
+          queryCache.set(cacheKey, saved);
+          return saved.data as QuestionItem[];
+        }
+      }
+    } catch {}
 
     const { data, error } = await supabase
       .from("questions")
@@ -35,19 +46,12 @@ export const fetchQuestions = async (
       .eq("subject", subject)
       .eq("evaluation", evaluation);
 
-
     if (error) {
       toast.error("Error fetching questions");
       return [];
     }
 
-    const result: {
-      id: string;
-      question: string;
-      section: string;
-      year: string;
-      uploaded_at: number;
-    }[] = [];
+    const result: QuestionItem[] = [];
 
     data.forEach((row) => {
       if (!row.questions) return;
@@ -73,22 +77,20 @@ export const fetchQuestions = async (
       }
     });
 
-    const isRecent = (t: number) =>
-      Date.now() - t < 24 * 60 * 60 * 1000;
+    const isRecent = (t: number) => Date.now() - t < 24 * 60 * 60 * 1000;
 
     result.sort((a, b) => {
       const rA = isRecent(a.uploaded_at);
       const rB = isRecent(b.uploaded_at);
-
       if (rA !== rB) return rB ? 1 : -1;
-
       return Number(b.year) - Number(a.year);
     });
 
-    queryCache.set(cacheKey, {
-      data: result,
-      timestamp: Date.now(),
-    });
+    const entry = { data: result, timestamp: Date.now() };
+    queryCache.set(cacheKey, entry);
+    try {
+      localStorage.setItem(lsKey, JSON.stringify(entry));
+    } catch {}
 
     return result;
   } catch (error) {

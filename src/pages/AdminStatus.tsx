@@ -29,7 +29,9 @@ export default function AdminStatus() {
     }
 
     loadHealth();
-    const interval = setInterval(loadHealth, 10000);
+    const interval = setInterval(() => {
+      if (!document.hidden) loadHealth();
+    }, 60000);
     return () => clearInterval(interval);
   }, []);
 
