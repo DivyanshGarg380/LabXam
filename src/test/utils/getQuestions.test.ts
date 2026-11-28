@@ -25,6 +25,7 @@ describe("fetchQuestions", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     queryCache.clear();
+    localStorage.clear();
 
     mockQuery = {
       select: jest.fn().mockReturnThis(),
@@ -95,7 +96,7 @@ describe("fetchQuestions", () => {
 
     queryCache.set(key, {
       data: [],
-      timestamp: Date.now() - 11 * 60 * 1000,
+      timestamp: Date.now() - 7 * 60 * 60 * 1000,
     });
 
     mockQuery.eq.mockResolvedValueOnce({ data: [], error: null });
@@ -213,5 +214,30 @@ describe("fetchQuestions", () => {
 
     expect(res).toEqual([]);
     expect(toast.error).toHaveBeenCalled();
+  });
+
+  it("uses localStorage cache when memory cache is empty", async () => {
+    const key = "sem1_os_midsem";
+
+    localStorage.setItem(
+      `lx_q_${key}`,
+      JSON.stringify({
+        data: [
+          {
+            id: "ls-row:0",
+            question: "From LS",
+            section: "A",
+            year: "2023",
+            uploaded_at: 0,
+          },
+        ],
+        timestamp: Date.now(),
+      })
+    );
+
+    const res = await fetchQuestions("sem1", "os", "midsem");
+
+    expect(res[0].question).toBe("From LS");
+    expect(supabase.from).not.toHaveBeenCalled();
   });
 });
