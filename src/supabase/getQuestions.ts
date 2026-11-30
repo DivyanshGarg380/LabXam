@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
+import { syncContentVersion } from "@/supabase/contentVersion";
 
 type QuestionItem = {
   id: string;
@@ -14,7 +15,7 @@ export const queryCache = new Map<
   { data: QuestionItem[]; timestamp: number }
 >();
 
-const TTL = 6 * 60 * 60 * 1000; // 6hrs
+const TTL = 30 * 24 * 60 * 60 * 1000; // 30 days
 
 export const fetchQuestions = async (
   semester: string,
@@ -22,6 +23,8 @@ export const fetchQuestions = async (
   evaluation: string
 ) => {
   try {
+    await syncContentVersion(() => queryCache.clear());
+    
     const cacheKey = `${semester}_${subject}_${evaluation}`;
     const lsKey = `lx_q_${cacheKey}`;
 

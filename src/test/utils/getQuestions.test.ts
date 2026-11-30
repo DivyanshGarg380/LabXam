@@ -8,6 +8,10 @@ jest.mock("@/lib/supabase", () => ({
   },
 }));
 
+jest.mock("@/supabase/contentVersion", () => ({
+  syncContentVersion: jest.fn().mockResolvedValue(undefined),
+}));
+
 jest.mock("sonner", () => ({
   toast: {
     error: jest.fn(),
@@ -96,7 +100,7 @@ describe("fetchQuestions", () => {
 
     queryCache.set(key, {
       data: [],
-      timestamp: Date.now() - 7 * 60 * 60 * 1000,
+      timestamp: Date.now() - 31 * 24 * 60 * 60 * 1000,
     });
 
     mockQuery.eq.mockResolvedValueOnce({ data: [], error: null });
