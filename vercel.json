@@ -1,7 +1,7 @@
 {
   "redirects": [
     {
-      "source": "/((?!admin(?:/|$)|auth(?:/|$)|assets/|api/admin|maintenance\\.html|favicon\\.ico|robots\\.txt).*)",
+      "source": "/((?!admin(?:/|$)|auth(?:/|$)|wrap(?:/|$)|assets/|api/admin|maintenance\\.html|favicon\\.ico|robots\\.txt).*)",
       "destination": "/maintenance.html",
       "permanent": false
     }
