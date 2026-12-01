@@ -268,7 +268,7 @@ function mountLabXam(host) {
     step=Math.max(0,Math.min(total-1,index));root.style.setProperty('--accent',accents[step]);root.dataset.pipeline=String(chapters[step].shape==='pipeline');root.dataset.team=String(!!chapters[step].team);$('.lx-backdrop').textContent=words[step];$('.lx-hint').textContent=step===total-1?'2026. WRAPPED.':'SCROLL ↓ / ↑ TO EXPLORE';selected=-1;hover=-1;const ch=chapters[step];target=geometry(ch.shape);
     root.dataset.optimization = String(ch.tag.includes('THE OPTIMIZATION'));
     $('.lx-tag').textContent=ch.tag;$('.lx-title').textContent=ch.title;$('.lx-sub').textContent=ch.sub;$('.lx-label').textContent=ch.label;$('.lx-source').textContent=ch.source;$('.lx-hero-fallback').textContent=ch.hero;
-    $('.lx-sr').textContent=`Chapter ${step+1} of ${total}. ${ch.title.replace('\n',' ')} ${ch.hero} ${ch.label}.`;
+    $('.lx-sr').textContent=`Chapter ${step+1} of ${total}. ${ch.title.replace(/\n/g,' ')} ${ch.hero} ${ch.label}.`;
     $$('[data-note]').forEach((el,i)=>{el.querySelector('strong').textContent=ch.notes[i][0];el.querySelector('span').textContent=ch.notes[i][1];el.querySelector('small').textContent=ch.notes[i][2];el.setAttribute('aria-pressed','false');});
     $$('[data-step]').forEach((el,i)=>{el.dataset.active=String(i<=step);if(i===step)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');});
     $('.lx-count').textContent=`${String(step+1).padStart(2,'0')} / ${String(total).padStart(2,'0')}`;$('.lx-back').disabled=step===0;
