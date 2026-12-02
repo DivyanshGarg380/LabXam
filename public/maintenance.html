@@ -76,7 +76,7 @@
   .btn {
     font: 600 1rem/1 var(--display); background: var(--ink); color: #121212; border: 0;
     border-radius: 999px; padding: 1rem 1.5rem 1rem 1.6rem; cursor: pointer;
-    display: inline-flex; align-items: center; gap: .6rem;
+    display: inline-flex; align-items: center; gap: .6rem; text-decoration: none;
     transition: background-color .2s ease, transform .2s ease;
   }
   .btn span { display: inline-block; transition: transform .25s cubic-bezier(.2,.7,.2,1); }
@@ -94,6 +94,22 @@
   .hero { margin-top: auto; padding-top: 18vh; }
   .brand, footer { opacity: 0; animation: show .8s ease .3s forwards; }
   footer { font-size: .88rem; color: #6f7178; margin-top: 3.5rem; max-width: 34rem; animation-delay: 2.6s; }
+
+  /* Home entry: the one bar in the sealed field that has been opened */
+  .unsealed {
+    position: fixed; right: 4vw; top: 46%; width: min(21rem, 38vw);
+    display: block; text-decoration: none; color: #17181b;
+    background: var(--edge); border-radius: 2px; padding: .85rem 1.1rem .8rem;
+    font: 700 1.05rem/1.15 var(--display); letter-spacing: -.01em;
+    transform-origin: right center; transform: scaleX(0); opacity: 0;
+    animation: unseal .7s cubic-bezier(.2,.8,.2,1) 3s forwards;
+    transition: padding-right .25s ease, background-color .2s ease;
+  }
+  .unsealed small { display: block; font: 500 .9rem/1.3 var(--text); margin-top: .2rem; color: #4a4125; }
+  .unsealed:hover { background: #f0d98a; padding-right: 2rem; }
+  .unsealed:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  @keyframes unseal { to { transform: none; opacity: 1; } }
+
   @media (max-width: 760px) {
     .field { width: 100%; height: 26svh; bottom: auto; padding: 0 24px; opacity: .85; }
     main { padding-top: calc(26svh + 24px); }
@@ -101,11 +117,48 @@
     .hero { padding-top: 4rem; }
     h1 { font-size: clamp(2.8rem, 15vw, 4.4rem); }
     footer { margin-top: 2.5rem; font-size: .9rem; }
+    .unsealed { position: static; width: 100%; margin-top: 1.75rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     h1 span i, .lede, .actions, .brand, footer { animation: none; opacity: 1; transform: none; }
+    .unsealed { animation: none; opacity: 1; transform: none; }
     .seg { transition: none; animation: none !important; }
     .field { transition: none; }
+  }
+
+  /* Wrapped announcement: a stub from the same sealed-bar system as the page */
+  .wrap-overlay {
+    position: fixed; inset: 0; z-index: 100; background: rgba(8, 9, 11, .82);
+    display: grid; place-items: center; padding: 20px;
+    opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear .3s;
+  }
+  .wrap-overlay.show { opacity: 1; visibility: visible; transition-delay: 0s; }
+  .wrap-popup {
+    width: min(26rem, 100%); background: #17181c; border: 1px solid #2a2d35; border-radius: 6px;
+    padding: 1.5rem 1.5rem 1.25rem; position: relative;
+    transform: translateY(14px); transition: transform .45s cubic-bezier(.2,.8,.2,1);
+  }
+  .wrap-overlay.show .wrap-popup { transform: none; }
+  .wrap-close {
+    position: absolute; top: .6rem; right: .6rem; width: 2.5rem; height: 2.5rem;
+    background: none; border: 0; color: var(--muted); font-size: 1.5rem; line-height: 1; cursor: pointer;
+  }
+  .wrap-close:hover { color: var(--ink); }
+  .wrap-strip { display: flex; gap: 6px; height: 7px; margin: .35rem 3rem 1.6rem 0; }
+  .wrap-strip i {
+    display: block; border-radius: 2px; background: var(--bar-sealed);
+    transition: background-color .5s ease; transition-delay: calc(var(--k) * 110ms + .35s);
+  }
+  .wrap-overlay.show .wrap-strip i.go { background: var(--edge); }
+  .wrap-year {
+    font: 700 clamp(4rem, 19vw, 5.5rem)/.85 var(--display); letter-spacing: -.05em; margin: 0 0 1.1rem;
+  }
+  .wrap-popup h2 { font: 700 1.5rem/1.15 var(--display); letter-spacing: -.02em; margin: 0 0 .6rem; }
+  .wrap-popup p { margin: 0 0 1.5rem; color: #bdb9b0; font-size: 1.05rem; max-width: 24rem; }
+  .wrap-actions { display: flex; align-items: center; gap: 1.5rem; }
+  .wrap-close:focus-visible { outline: 2px solid var(--edge); outline-offset: -4px; }
+  @media (prefers-reduced-motion: reduce) {
+    .wrap-popup, .wrap-overlay, .wrap-strip i { transition: none; }
   }
 </style>
 </head>
@@ -128,9 +181,29 @@
       <button class="link" id="copy" type="button">Copy email address</button>
     </div>
     <p class="note" id="note" role="status" aria-live="polite">Need questions before we're back? Send us an access request.</p>
+
+    <a class="unsealed" href="/wrap" data-wrap id="unsealed">
+      <span id="unsealedTitle">The 2026 Wrapped is out</span>
+      <small id="unsealedSub">A year full of questions</small>
+    </a>
   </section>
   <footer>Thanks for being part of LabXam. We'll be back soon....</footer>
 </main>
+
+<div class="wrap-overlay" id="wrapOverlay">
+  <div class="wrap-popup" role="dialog" aria-modal="true" aria-labelledby="wrapTitle">
+    <button class="wrap-close" id="wrapClose" type="button" aria-label="Close">&times;</button>
+    <div class="wrap-strip" id="wrapStrip" aria-hidden="true"></div>
+    <div class="wrap-year" aria-hidden="true">2026</div>
+    <h2 id="wrapTitle">A year full of questions.<br>Worth looking back at.</h2>
+    <p>All those semesters, questions and late-night revisions. The 2026 LabXam Wrapped is out.</p>
+    <div class="wrap-actions">
+      <a href="/wrap" class="btn" id="wrapCta" data-wrap>Explore the 2026 Wrapped</a>
+      <button class="link" id="wrapLater" type="button">Maybe later</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function () {
   "use strict";
@@ -193,6 +266,58 @@
   }
   var rz;
   window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { build(false); }, 200); });
+
+  var OPENED_KEY = "labxam:wrap2026:opened", DISMISSED_KEY = "labxam:wrap2026:dismissed";
+  function get(store, k) { try { return window[store].getItem(k) === "1"; } catch (e) { return false; } }
+  function set(store, k) { try { window[store].setItem(k, "1"); } catch (e) {} }
+
+  var overlay = document.getElementById("wrapOverlay");
+  var cta = document.getElementById("wrapCta");
+  var opened = get("localStorage", OPENED_KEY);
+
+  // Seven bars, the first five unseal to gold when the popup opens
+  var strip = document.getElementById("wrapStrip"), widths = [22, 14, 30, 12, 18, 26, 10];
+  widths.forEach(function (w, k) {
+    var el = document.createElement("i");
+    el.style.flex = w + " 0 0"; el.style.setProperty("--k", k);
+    if (k < 5) el.className = "go";
+    strip.appendChild(el);
+  });
+
+  // Home entry copy changes once they've seen it
+  if (opened) {
+    document.getElementById("unsealedTitle").textContent = "The 2026 Wrapped";
+    document.getElementById("unsealedSub").textContent = "Take another look";
+  }
+
+  // Any click into the Wrapped counts as "explored"
+  [].forEach.call(document.querySelectorAll("[data-wrap]"), function (a) {
+    a.addEventListener("click", function () { set("localStorage", OPENED_KEY); });
+  });
+
+  function closeWrap() {
+    overlay.classList.remove("show");
+    set("sessionStorage", DISMISSED_KEY);
+  }
+  document.getElementById("wrapClose").addEventListener("click", closeWrap);
+  document.getElementById("wrapLater").addEventListener("click", closeWrap);
+  overlay.addEventListener("click", function (e) { if (e.target === overlay) closeWrap(); });
+  document.addEventListener("keydown", function (e) {
+    if (!overlay.classList.contains("show")) return;
+    if (e.key === "Escape") closeWrap();
+    if (e.key === "Tab") {
+      var f = overlay.querySelectorAll("button, a[href]"), first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  if (!opened && !get("sessionStorage", DISMISSED_KEY)) {
+    window.setTimeout(function () {
+      overlay.classList.add("show");
+      cta.focus({ preventScroll: true });
+    }, 3600);
+  }
 })();
 </script>
 </body>

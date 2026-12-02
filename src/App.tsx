@@ -16,7 +16,7 @@ import AuthCallback from "@/pages/AuthCallback";
 import { Info, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import FeedbackModal from "@/components/FeedbackModal";
-
+import LabXamWrap from "@/components/LabXamWrap";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -92,6 +92,7 @@ const App = () => {
             <Route path="/admin/status" element={<AdminStatus />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path ="/report" element={<Report />} />
+            <Route path="/wrap" element={<LabXamWrap />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           <Analytics />
